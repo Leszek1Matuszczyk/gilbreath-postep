@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# raport.py - dzienny raport postepu weryfikacji hipotezy Gilbreatha do README.md w repozytorium GitHub.
+# raport.py - dzienny raport postepu weryfikacji hipotezy Gilbreatha do README.md (po polsku i angielsku)
+# w repozytorium GitHub. / Daily progress report (Polish + English) for a GitHub README.
 #
 # Czyta (tylko czyta) punkt kontrolny i log programu gilbreath, dopisuje wiersz do historia.csv,
 # generuje README.md i wysyla zmiany (git commit + push). Niczego nie zmienia w obliczeniach.
@@ -66,42 +67,69 @@ def read_log(path, max_lines=20000):
     return pts, ver
 
 
-def sci(x, digits=2):
-    """6,20·10¹⁴"""
+def sci(x, digits=2, lang="pl"):
+    """6,20·10¹⁴ (pl) / 6.20·10¹⁴ (en)"""
     if x <= 0:
         return "0"
     e = int(math.floor(math.log10(x)))
     m = x / 10**e
-    s = ("%.*f" % (digits, m)).replace(".", ",")
+    s = "%.*f" % (digits, m)
+    if lang == "pl":
+        s = s.replace(".", ",")
     return "%s·10%s" % (s, str(e).translate(SUP))
 
 
-def grp(x):
-    """18 776 869 040 634 (spacje nierozdzielajace)"""
-    return "{:,}".format(int(x)).replace(",", "\u00a0")
+def grp(x, lang="pl"):
+    """18 776 869 040 634 (pl, spacje nierozdzielajace) / 18,776,869,040,634 (en)"""
+    s = "{:,}".format(int(x))
+    return s.replace(",", " ") if lang == "pl" else s
 
 
-def pl_big(n):
-    """slownie w przyblizeniu: 18,8 biliona"""
+def dec(x, nd=1, lang="pl"):
+    s = "%.*f" % (nd, x)
+    return s.replace(".", ",") if lang == "pl" else s
+
+
+def big_words(n, lang="pl"):
+    """slownie w przyblizeniu: 18,8 biliona / 18.8 trillion"""
+    if lang == "en":
+        for v, w in ((10**15, "quadrillion"), (10**12, "trillion"), (10**9, "billion"), (10**6, "million")):
+            if n >= v:
+                return "%s %s" % (dec(n / v, 1, "en"), w)
+        return grp(n, "en")
     for v, a, b, c in ((10**15, "biliard", "biliardy", "biliardów"), (10**12, "bilion", "biliony", "bilionów"),
                        (10**9, "miliard", "miliardy", "miliardów"), (10**6, "milion", "miliony", "milionów")):
         if n >= v:
             q = n / v
-            s = ("%.1f" % q).replace(".", ",")
-            return s + " " + (a + "a" if abs(q - round(q)) > 1e-9 else (a if round(q) == 1 else (b if 2 <= round(q) % 10 <= 4 and not 12 <= round(q) % 100 <= 14 else c)))
-    return grp(n)
+            r = round(q)
+            if abs(q - r) > 1e-9:
+                word = a + "a"                       # 18,8 biliona
+            elif r == 1:
+                word = a
+            elif 2 <= r % 10 <= 4 and not 12 <= r % 100 <= 14:
+                word = b
+            else:
+                word = c
+            return dec(q, 1, "pl") + " " + word
+    return grp(n, "pl")
 
 
-def fmt_dur(sec):
+def fmt_dur(sec, lang="pl"):
     if sec < 0 or not math.isfinite(sec):
         return "?"
     h = sec / 3600
+    d = h / 24
+    if lang == "en":
+        if h < 48:
+            return "about %d h" % round(h)
+        if d < 60:
+            return "about %d days" % round(d)
+        return "about %s months" % dec(d / 30.44, 1, "en")
     if h < 48:
         return "ok. %d godz." % round(h)
-    d = h / 24
     if d < 60:
         return "ok. %d dni" % round(d)
-    return "ok. %.1f mies." % (d / 30.44)
+    return "ok. %s mies." % dec(d / 30.44, 1, "pl")
 
 
 def rate_numbers_per_s(pts, now):
@@ -147,45 +175,103 @@ def save_hist(path, rows):
             w.writerow({k: r.get(k, "") for k in CSV_HEAD})
 
 
-def build_readme(ck, rows, pts, ver, now):
+TXT = {
+    "pl": {
+        "anchor": "polski",
+        "title": "Stan weryfikacji (po polsku)",
+        "intro": "Hipoteza Gilbreatha (Proth 1878, Gilbreath 1958): jeśli zapisać kolejne liczby pierwsze, "
+                 "a pod nimi wielokrotnie wartości bezwzględne różnic sąsiednich wyrazów, to każdy wiersz "
+                 "(poza pierwszym) zaczyna się od 1. Nie ma dowodu; sprawdza się ją komputerowo coraz dalej.",
+        "state": "Stan na",
+        "verified": "Sprawdzone wszystkie liczby pierwsze do",
+        "count": "Liczba sprawdzonych liczb pierwszych n",
+        "counter": "Kontrprzykład",
+        "none": "**brak** – hipoteza zachodzi dla pierwszych n liczb pierwszych",
+        "depth": "Największa potrzebna głębokość",
+        "at": "przy p =",
+        "rate": "Tempo",
+        "rate_u": "mln liczb pierwszych/s",
+        "growth": "Przyrost",
+        "growth_u": "ok. %s kolejnych liczb na dobę",
+        "odl": "Względem Odlyzki (1993, do 10¹³)",
+        "odl_v": "%s× dalej (n: %s× więcej)",
+        "next": "Następne progi (przy obecnym tempie)",
+        "next_h": "| próg | za | około |",
+        "reached": "Osiągnięte progi",
+        "hist": "Historia (ostatnie 14 raportów)",
+        "hist_h": "| data | sprawdzone do | n | maks. głębokość | mln l.p./s |",
+        "full": "Pełna historia: [historia.csv](historia.csv).",
+        "how": "Jak to działa",
+        "how1": "Sprzęt: Raspberry Pi 5 (4× Cortex-A76, 2,4 GHz), 4 wątki, praca ciągła.",
+        "how2": "Program: własny weryfikator w C++ (gilbreath %s) z biblioteką primesieve; start od granicy "
+                "sprawdzonej przez A. Odlyzkę w 1993 r. (π(10¹³) = %s, głębokość %d).",
+        "how3": "Program pamięta stan („antyprzekątną” trójkąta różnic do głębokości L = %s) i co kilka minut "
+                "zapisuje punkt kontrolny; po przerwie wznawia dokładnie od tego miejsca.",
+        "how4": "„Głębokość” K liczby pierwszej to numer ostatniego wiersza, w którym pod nią stoi wartość > 2; "
+                "dalej są już tylko 0 i 2, więc wiersze zaczynają się od 1.",
+    },
+    "en": {
+        "anchor": "english",
+        "title": "Verification status (in English)",
+        "intro": "Gilbreath's conjecture (Proth 1878, Gilbreath 1958): write down the primes, then repeatedly "
+                 "the absolute differences of neighbouring terms; every row after the first starts with 1. "
+                 "There is no proof; it is checked by computer ever further.",
+        "state": "Status as of",
+        "verified": "All primes verified up to",
+        "count": "Number of primes verified, n",
+        "counter": "Counterexample",
+        "none": "**none** – the conjecture holds for the first n primes",
+        "depth": "Largest depth needed",
+        "at": "at p =",
+        "rate": "Speed",
+        "rate_u": "million primes/s",
+        "growth": "Progress",
+        "growth_u": "about %s more integers per day",
+        "odl": "Compared with Odlyzko (1993, up to 10¹³)",
+        "odl_v": "%s× further (n: %s× more)",
+        "next": "Next milestones (at the current speed)",
+        "next_h": "| milestone | in | around |",
+        "reached": "Milestones reached",
+        "hist": "History (last 14 reports)",
+        "hist_h": "| date | verified up to | n | max. depth | M primes/s |",
+        "full": "Full history: [historia.csv](historia.csv).",
+        "how": "How it works",
+        "how1": "Hardware: Raspberry Pi 5 (4× Cortex-A76, 2.4 GHz), 4 threads, running continuously.",
+        "how2": "Software: a custom C++ verifier (gilbreath %s) using the primesieve library; it starts where "
+                "A. Odlyzko stopped in 1993 (π(10¹³) = %s, depth %d).",
+        "how3": "The program keeps the state (the anti-diagonal of the difference triangle up to depth L = %s) "
+                "and saves a checkpoint every few minutes; after an interruption it resumes exactly there.",
+        "how4": "The depth K of a prime is the last row in which a value > 2 stands below it; further down there "
+                "are only 0s and 2s, so those rows start with 1.",
+    },
+}
+
+
+def build_section(lang, ck, rows, pts, ver, now, nps):
+    T = TXT[lang]
     v = int(ck["verified_to"]); n = int(ck["prime_count"])
     mk = int(ck["max_k"]); mkp = int(ck["max_k_p"])
     rate_lp = pts[-1][3] if pts else None
-    nps = rate_numbers_per_s(pts, now)
-    L = []
-    L.append("# Weryfikacja hipotezy Gilbreatha na Raspberry Pi 5")
-    L.append("")
-    L.append("Hipoteza Gilbreatha (Proth 1878, Gilbreath 1958): jeśli zapisać kolejne liczby pierwsze, "
-             "a pod nimi wielokrotnie wartości bezwzględne różnic sąsiednich wyrazów, to każdy wiersz "
-             "(poza pierwszym) zaczyna się od 1. Nie ma dowodu; sprawdza się ją komputerowo coraz dalej.")
-    L.append("")
-    L.append("## Stan na %s" % now.strftime("%Y-%m-%d %H:%M"))
-    L.append("")
-    L.append("| | |")
-    L.append("|---|---|")
-    L.append("| **Sprawdzone wszystkie liczby pierwsze do** | **%s** (%s) |" % (sci(v), grp(v)))
-    L.append("| **Liczba sprawdzonych liczb pierwszych n** | **%s** (%s) |" % (pl_big(n), grp(n)))
-    L.append("| **Kontrprzykład** | **brak** – hipoteza zachodzi dla pierwszych n liczb pierwszych |")
-    L.append("| Największa potrzebna głębokość | %d (przy p = %s) |" % (mk, grp(mkp)))
+    L = ['<a id="%s"></a>' % T["anchor"], "", "## " + T["title"], "", T["intro"], "",
+         "### %s %s" % (T["state"], now.strftime("%Y-%m-%d %H:%M")), "", "| | |", "|---|---|"]
+    L.append("| **%s** | **%s** (%s) |" % (T["verified"], sci(v, 2, lang), grp(v, lang)))
+    L.append("| **%s** | **%s** (%s) |" % (T["count"], big_words(n, lang), grp(n, lang)))
+    L.append("| **%s** | %s |" % (T["counter"], T["none"]))
+    L.append("| %s | %d (%s %s) |" % (T["depth"], mk, T["at"], grp(mkp, lang)))
     if rate_lp:
-        L.append("| Tempo | %s mln liczb pierwszych/s |" % ("%.1f" % rate_lp).replace(".", ","))
+        L.append("| %s | %s %s |" % (T["rate"], dec(rate_lp, 1, lang), T["rate_u"]))
     if nps:
-        L.append("| Przyrost | ok. %s kolejnych liczb na dobę |" % sci(nps * 86400))
-    L.append("| Względem Odlyzki (1993, do 10¹³) | %s× dalej (n: %s× więcej) |" %
-             (("%.1f" % (v / ODLYZKO_BOUND)).replace(".", ","), ("%.1f" % (n / ODLYZKO_N)).replace(".", ",")))
+        L.append("| %s | %s |" % (T["growth"], T["growth_u"] % sci(nps * 86400, 2, lang)))
+    L.append("| %s | %s |" % (T["odl"], T["odl_v"] % (dec(v / ODLYZKO_BOUND, 1, lang), dec(n / ODLYZKO_N, 1, lang))))
     L.append("")
     reached, ahead = milestones(v)
     if nps and ahead:
-        L.append("### Następne progi (przy obecnym tempie)")
-        L.append("")
-        L.append("| próg | za | około |")
-        L.append("|---|---|---|")
+        L += ["#### " + T["next"], "", T["next_h"], "|---|---|---|"]
         for m in ahead[:3]:
             sec = (m - v) / nps
-            L.append("| %s | %s | %s |" % (sci(m, 0).replace(",", "") if m == 10**round(math.log10(m)) else sci(m, 0),
-                                           fmt_dur(sec), (now + dt.timedelta(seconds=sec)).strftime("%Y-%m-%d")))
+            L.append("| %s | %s | %s |" % (sci(m, 0, lang), fmt_dur(sec, lang),
+                                           (now + dt.timedelta(seconds=sec)).strftime("%Y-%m-%d")))
         L.append("")
-    # kamienie milowe z historii
     # data przy progu tylko, gdy przekroczono go miedzy dwoma raportami (wczesniejsze: bez daty)
     first_dates = {}
     prev = None
@@ -201,36 +287,34 @@ def build_readme(ck, rows, pts, ver, now):
         prev = rv
     done = [m for m in reached if m <= v]
     if done:
-        L.append("### Osiągnięte progi")
-        L.append("")
-        L.append(", ".join("%s%s" % (sci(m, 0), (" (" + first_dates[m] + ")") if m in first_dates else "") for m in done))
-        L.append("")
+        L += ["#### " + T["reached"], "",
+              ", ".join("%s%s" % (sci(m, 0, lang), (" (" + first_dates[m] + ")") if m in first_dates else "") for m in done), ""]
     if rows:
-        L.append("## Historia (ostatnie 14 raportów)")
-        L.append("")
-        L.append("| data | sprawdzone do | n | maks. głębokość | mln l.p./s |")
-        L.append("|---|---|---|---|---|")
+        L += ["#### " + T["hist"], "", T["hist_h"], "|---|---|---|---|---|"]
         for r in rows[-14:][::-1]:
             try:
-                L.append("| %s | %s | %s | %s | %s |" % (r["data"], sci(int(r["sprawdzone_do"])), pl_big(int(r["n"])),
-                                                       r["maks_glebokosc"], r.get("mln_lp_s", "").replace(".", ",")))
+                rate = r.get("mln_lp_s", "")
+                L.append("| %s | %s | %s | %s | %s |" % (r["data"], sci(int(r["sprawdzone_do"]), 2, lang),
+                                                       big_words(int(r["n"]), lang), r["maks_glebokosc"],
+                                                       rate.replace(".", ",") if lang == "pl" else rate))
             except (KeyError, ValueError):
                 continue
-        L.append("")
-        L.append("Pełna historia: [historia.csv](historia.csv).")
-        L.append("")
-    L.append("## Jak to działa")
-    L.append("")
-    L.append("- Sprzęt: Raspberry Pi 5 (4× Cortex-A76, 2,4 GHz), 4 wątki, praca ciągła.")
-    L.append("- Program: własny weryfikator w C++ (gilbreath %s) z biblioteką primesieve; "
-             "start od granicy sprawdzonej przez A. Odlyzkę w 1993 r. (π(10¹³) = %s, głębokość %d)." % (ver or "?", grp(ODLYZKO_N), ODLYZKO_G))
-    L.append("- Program pamięta stan („antyprzekątną” trójkąta różnic do głębokości L = %s) i co kilka minut zapisuje "
-             "punkt kontrolny; po przerwie wznawia dokładnie od tego miejsca." % ck.get("depth", "?"))
-    L.append("- „Głębokość” K liczby pierwszej to numer ostatniego wiersza, w którym pod nią stoi wartość > 2; "
-             "dalej są już tylko 0 i 2, więc wiersze zaczynają się od 1.")
-    L.append("")
-    L.append("_Raport generowany automatycznie raz na dobę przez `raport.py` na Raspberry Pi._")
-    L.append("")
+        L += ["", T["full"], ""]
+    L += ["#### " + T["how"], "", "- " + T["how1"], "- " + T["how2"] % (ver or "?", grp(ODLYZKO_N, lang), ODLYZKO_G),
+          "- " + T["how3"] % ck.get("depth", "?"), "- " + T["how4"], ""]
+    return L
+
+
+def build_readme(ck, rows, pts, ver, now):
+    nps = rate_numbers_per_s(pts, now)
+    L = ["# Weryfikacja hipotezy Gilbreatha na Raspberry Pi 5 / Verifying Gilbreath's conjecture on a Raspberry Pi 5",
+         "", "**[Polski](#polski) · [English](#english)**", ""]
+    L += build_section("pl", ck, rows, pts, ver, now, nps)
+    L += ["---", ""]
+    L += build_section("en", ck, rows, pts, ver, now, nps)
+    L += ["---", "",
+          "_Raport generowany automatycznie raz na dobę przez `raport.py` na Raspberry Pi. "
+          "Report generated automatically once a day by `raport.py` on a Raspberry Pi._", ""]
     return "\n".join(L)
 
 
@@ -273,7 +357,7 @@ def main():
     if git(a.repo, "diff", "--cached", "--quiet", check=False).returncode == 0:
         print("brak zmian do wyslania")
         return 0
-    git(a.repo, "commit", "-q", "-m", "Raport %s: do %s" % (row["data"], sci(int(ck["verified_to"]))))
+    git(a.repo, "commit", "-q", "-m", "Raport %s: do %s / verified to %s" % (row["data"], sci(int(ck["verified_to"])), sci(int(ck["verified_to"]), 2, "en")))
     git(a.repo, "push", "-q")
     print("wyslano na GitHub")
     return 0
