@@ -22,6 +22,13 @@ HOME = os.path.expanduser("~")
 ODLYZKO_BOUND = 10**13
 ODLYZKO_N = 346065536839          # pi(10^13)
 ODLYZKO_G = 635                   # najwieksza glebokosc do 10^13 (Odlyzko 1993)
+# OEIS A393110: G(pi(10^k)) dla k = 2..15 (znane przed tym projektem)
+OEIS_G = {2: 5, 3: 15, 4: 35, 5: 65, 6: 95, 7: 135, 8: 175, 9: 248, 10: 329, 11: 417, 12: 481, 13: 635, 14: 693, 15: 800}
+# pi(10^k) (OEIS A006880), do porownania z programem
+PI10 = {2: 25, 3: 168, 4: 1229, 5: 9592, 6: 78498, 7: 664579, 8: 5761455, 9: 50847534, 10: 455052511,
+        11: 4118054813, 12: 37607912018, 13: 346065536839, 14: 3204941750802, 15: 29844570422669, 16: 279238341033925,
+        17: 2623557157654233, 18: 24739954287740860}
+PKT_HEAD = ["k", "G", "pi", "data", "wersja"]
 CSV_HEAD = ["data", "sprawdzone_do", "n", "maks_glebokosc", "maks_glebokosc_p", "mln_lp_s", "wersja"]
 SUP = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
 
@@ -43,14 +50,15 @@ def read_checkpoint(path):
 
 
 LOG_OK = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] (?:KONIEC: |Przerwano.*?\. )?OK do (\d+) \| n=(\d+) .*?\| ([\d.]+) mln l\.p\./s")
+LOG_PKT = re.compile(r"^\[(\d{4}-\d\d-\d\d) [^\]]*\] PUNKT 10\^(\d+): G\(pi\(10\^\d+\)\) = (\d+) \| pi\(10\^\d+\) = (\d+)")
 LOG_VER = re.compile(r"^\[[^\]]+\] gilbreath (\d+\.\d+\.\d+) \|")
 
 
 def read_log(path, max_lines=20000):
-    """Zwraca (lista (czas, sprawdzone_do, n, tempo), wersja). Czyta tylko koniec pliku."""
-    pts, ver = [], ""
+    """Zwraca (lista (czas, sprawdzone_do, n, tempo), wersja, punkty 10^k). Czyta tylko koniec pliku."""
+    pts, ver, pkt = [], "", {}
     if not os.path.exists(path):
-        return pts, ver
+        return pts, ver, pkt
     with open(path, "rb") as f:
         f.seek(0, 2)
         size = f.tell()
@@ -64,7 +72,30 @@ def read_log(path, max_lines=20000):
         m = LOG_VER.match(ln)
         if m:
             ver = m.group(1)
-    return pts, ver
+        m = LOG_PKT.match(ln)
+        if m:
+            pkt[int(m.group(2))] = {"k": m.group(2), "G": m.group(3), "pi": m.group(4), "data": m.group(1), "wersja": ver}
+    return pts, ver, pkt
+
+
+def load_pkt(path):
+    out = {}
+    if os.path.exists(path):
+        with open(path, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                try:
+                    out[int(r["k"])] = r
+                except (KeyError, ValueError):
+                    pass
+    return out
+
+
+def save_pkt(path, pkt):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=PKT_HEAD)
+        w.writeheader()
+        for k in sorted(pkt):
+            w.writerow({h: pkt[k].get(h, "") for h in PKT_HEAD})
 
 
 def sci(x, digits=2, lang="pl"):
@@ -198,6 +229,16 @@ TXT = {
         "next": "Następne progi (przy obecnym tempie)",
         "next_h": "| próg | za | około |",
         "reached": "Osiągnięte progi",
+        "pkt": "Głębokość G(π(10ᵏ)) – ciąg OEIS [A393110](https://oeis.org/A393110)",
+        "pkt_i": "G(π(x)) to największa głębokość potrzebna dla wszystkich liczb pierwszych do x. Program zapisuje ją "
+                 "dokładnie w chwili przejścia przez każdą potęgę 10.",
+        "pkt_h": "| x | G(π(x)) | π(x) | źródło |",
+        "src_oeis": "OEIS (wcześniejsze obliczenia)",
+        "src_ok": "ten projekt, %s – zgodne z OEIS",
+        "src_bad": "ten projekt, %s – **inne niż w OEIS (%s)**",
+        "src_new": "ten projekt, %s – **nowy wyraz**",
+        "pi_bad": " (π inne niż znane: %s)",
+        "pkt_next": "następny: 10%s",
         "hist": "Historia (ostatnie 14 raportów)",
         "hist_h": "| data | sprawdzone do | n | maks. głębokość | mln l.p./s |",
         "full": "Pełna historia: [historia.csv](historia.csv).",
@@ -232,6 +273,16 @@ TXT = {
         "next": "Next milestones (at the current speed)",
         "next_h": "| milestone | in | around |",
         "reached": "Milestones reached",
+        "pkt": "Depth G(π(10ᵏ)) – OEIS sequence [A393110](https://oeis.org/A393110)",
+        "pkt_i": "G(π(x)) is the largest depth needed for all primes up to x. The program records it exactly "
+                 "when it passes each power of 10.",
+        "pkt_h": "| x | G(π(x)) | π(x) | source |",
+        "src_oeis": "OEIS (earlier computations)",
+        "src_ok": "this project, %s – agrees with OEIS",
+        "src_bad": "this project, %s – **differs from OEIS (%s)**",
+        "src_new": "this project, %s – **new term**",
+        "pi_bad": " (π differs from the known value: %s)",
+        "pkt_next": "next: 10%s",
         "hist": "History (last 14 reports)",
         "hist_h": "| date | verified up to | n | max. depth | M primes/s |",
         "full": "Full history: [historia.csv](historia.csv).",
@@ -247,7 +298,35 @@ TXT = {
 }
 
 
-def build_section(lang, ck, rows, pts, ver, now, nps):
+def pkt_table(lang, pkt, v, nps, now):
+    T = TXT[lang]
+    L = ["#### " + T["pkt"], "", T["pkt_i"], "", T["pkt_h"], "|---|---|---|---|"]
+    for k in sorted(set(OEIS_G) | set(pkt)):
+        x = "10%s" % str(k).translate(SUP)
+        if k in pkt:
+            r = pkt[k]
+            G = int(r["G"]); d = r.get("data", "")
+            if k in OEIS_G:
+                src = T["src_ok"] % d if OEIS_G[k] == G else T["src_bad"] % (d, OEIS_G[k])
+            else:
+                src = T["src_new"] % d
+            pi = int(r["pi"])
+            if k in PI10 and PI10[k] != pi:
+                src += T["pi_bad"] % grp(PI10[k], lang)
+            L.append("| %s | **%d** | %s | %s |" % (x, G, grp(pi, lang), src))
+        else:
+            L.append("| %s | %d | %s | %s |" % (x, OEIS_G[k], grp(PI10[k], lang) if k in PI10 else "", T["src_oeis"]))
+    k = len(str(v))                      # nastepna potega 10 powyzej v
+    nxt = 10**k
+    line = T["pkt_next"] % str(k).translate(SUP)
+    if nps:
+        sec = (nxt - v) / nps
+        line += " – %s (%s)" % (fmt_dur(sec, lang), (now + dt.timedelta(seconds=sec)).strftime("%Y-%m-%d"))
+    L += ["", line, ""]
+    return L
+
+
+def build_section(lang, ck, rows, pts, ver, now, nps, pkt):
     T = TXT[lang]
     v = int(ck["verified_to"]); n = int(ck["prime_count"])
     mk = int(ck["max_k"]); mkp = int(ck["max_k_p"])
@@ -289,6 +368,7 @@ def build_section(lang, ck, rows, pts, ver, now, nps):
     if done:
         L += ["#### " + T["reached"], "",
               ", ".join("%s%s" % (sci(m, 0, lang), (" (" + first_dates[m] + ")") if m in first_dates else "") for m in done), ""]
+    L += pkt_table(lang, pkt, v, nps, now)
     if rows:
         L += ["#### " + T["hist"], "", T["hist_h"], "|---|---|---|---|---|"]
         for r in rows[-14:][::-1]:
@@ -305,13 +385,13 @@ def build_section(lang, ck, rows, pts, ver, now, nps):
     return L
 
 
-def build_readme(ck, rows, pts, ver, now):
+def build_readme(ck, rows, pts, ver, now, pkt):
     nps = rate_numbers_per_s(pts, now)
     L = ["# Weryfikacja hipotezy Gilbreatha na Raspberry Pi 5 / Verifying Gilbreath's conjecture on a Raspberry Pi 5",
          "", "**[Polski](#polski) · [English](#english)**", ""]
-    L += build_section("pl", ck, rows, pts, ver, now, nps)
+    L += build_section("pl", ck, rows, pts, ver, now, nps, pkt)
     L += ["---", ""]
-    L += build_section("en", ck, rows, pts, ver, now, nps)
+    L += build_section("en", ck, rows, pts, ver, now, nps, pkt)
     L += ["---", "",
           "_Raport generowany automatycznie raz na dobę przez `raport.py` na Raspberry Pi. "
           "Report generated automatically once a day by `raport.py` on a Raspberry Pi._", ""]
@@ -335,7 +415,7 @@ def main():
 
     now = dt.datetime.now().replace(microsecond=0)
     ck = read_checkpoint(a.ckpt)
-    pts, ver = read_log(a.log)
+    pts, ver, pkt_log = read_log(a.log)
     if not a.no_push:
         git(a.repo, "pull", "--rebase", "--autostash", "-q", check=False)
     hist_path = os.path.join(a.repo, "historia.csv")
@@ -348,12 +428,21 @@ def main():
     else:
         rows.append(row)
     save_hist(hist_path, rows)
+    pkt_path = os.path.join(a.repo, "punkty.csv")
+    pkt = load_pkt(pkt_path)
+    for k, r in pkt_log.items():
+        if k not in pkt:                  # pierwszy zapis zostaje (ta sama potega po restarcie nie nadpisuje)
+            pkt[k] = r
+    if pkt:
+        save_pkt(pkt_path, pkt)
     with open(os.path.join(a.repo, "README.md"), "w", encoding="utf-8") as f:
-        f.write(build_readme(ck, rows, pts, ver, now))
+        f.write(build_readme(ck, rows, pts, ver, now, pkt))
     print("[%s] raport: do %s, n=%s, maks. glebokosc %s" % (now, ck["verified_to"], ck["prime_count"], ck["max_k"]))
     if a.no_push:
         return 0
     git(a.repo, "add", "README.md", "historia.csv")
+    if pkt:
+        git(a.repo, "add", "punkty.csv")
     if git(a.repo, "diff", "--cached", "--quiet", check=False).returncode == 0:
         print("brak zmian do wyslania")
         return 0
