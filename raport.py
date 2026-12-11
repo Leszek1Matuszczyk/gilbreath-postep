@@ -51,14 +51,20 @@ def read_checkpoint(path):
 
 LOG_OK = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] (?:KONIEC: |Przerwano.*?\. )?OK do (\d+) \| n=(\d+) .*?\| ([\d.]+) mln l\.p\./s")
 LOG_PKT = re.compile(r"^\[(\d{4}-\d\d-\d\d) [^\]]*\] PUNKT 10\^(\d+): G\(pi\(10\^\d+\)\) = (\d+) \| pi\(10\^\d+\) = (\d+)")
+LOG_REK = re.compile(r"^\[(\d{4}-\d\d-\d\d) [^\]]*\] REKORD glebokosci: K=(\d+) \| p=(\d+) \| n=(\d+)")
+LOG_MAX = re.compile(r"^\[(\d{4}-\d\d-\d\d) [^\]]*\] (?:KONIEC: |Przerwano.*?\. )?OK do (\d+) \| n=\d+ \| maks\. glebokosc (\d+)")
+REK_HEAD = ["K", "p", "n", "data", "od", "do"]
+# rekordy opublikowane przez innych (do porownania w README)
+COLONNA = [(788, "2,8·10¹⁴"), (800, "6,15·10¹⁴"), (806, "1,0025·10¹⁵"), (809, "1,2075·10¹⁵"), (811, "1,2125·10¹⁵")]
 LOG_VER = re.compile(r"^\[[^\]]+\] gilbreath (\d+\.\d+\.\d+) \|")
 
 
 def read_log(path, max_lines=20000):
     """Zwraca (lista (czas, sprawdzone_do, n, tempo), wersja, punkty 10^k). Czyta tylko koniec pliku."""
-    pts, ver, pkt = [], "", {}
+    pts, ver, pkt, rek = [], "", {}, {}
     if not os.path.exists(path):
-        return pts, ver, pkt
+        return pts, ver, pkt, rek
+    prev = None                           # (sprawdzone_do, maks) z poprzedniej linii OK
     with open(path, "rb") as f:
         f.seek(0, 2)
         size = f.tell()
@@ -75,7 +81,37 @@ def read_log(path, max_lines=20000):
         m = LOG_PKT.match(ln)
         if m:
             pkt[int(m.group(2))] = {"k": m.group(2), "G": m.group(3), "pi": m.group(4), "data": m.group(1), "wersja": ver}
-    return pts, ver, pkt
+        m = LOG_REK.match(ln)
+        if m:                             # dokladny rekord (program >= 1.6.1)
+            rek[int(m.group(2))] = {"K": m.group(2), "p": m.group(3), "n": m.group(4), "data": m.group(1), "od": "", "do": ""}
+        m = LOG_MAX.match(ln)
+        if m and "w tym przebiegu" not in ln:
+            v, k = int(m.group(2)), int(m.group(3))
+            if prev and k > prev[1] and k not in rek:
+                # starsze wersje: wiadomo tylko, ze rekord padl miedzy dwoma liniami OK
+                rek[k] = {"K": str(k), "p": "", "n": "", "data": m.group(1), "od": str(prev[0]), "do": str(v)}
+            prev = (v, k)
+    return pts, ver, pkt, rek
+
+
+def load_rek(path):
+    out = {}
+    if os.path.exists(path):
+        with open(path, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                try:
+                    out[int(r["K"])] = r
+                except (KeyError, ValueError):
+                    pass
+    return out
+
+
+def save_rek(path, rek):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=REK_HEAD)
+        w.writeheader()
+        for k in sorted(rek):
+            w.writerow({h: rek[k].get(h, "") for h in REK_HEAD})
 
 
 def load_pkt(path):
@@ -229,6 +265,15 @@ TXT = {
         "next": "Następne progi (przy obecnym tempie)",
         "next_h": "| próg | za | około |",
         "reached": "Osiągnięte progi",
+        "rek": "Rekordowe głębokości",
+        "rek_i": "Każda nowa największa głębokość K (liczba wierszy trójkąta, w których przy tej liczbie pierwszej stoi coś "
+                 "większego niż 2). Przy rekordach sprzed wersji 1.6.1 wiadomo tylko, między którymi granicami padły.",
+        "rek_h": "| K | p | n | data |",
+        "rek_between": "między %s a %s",
+        "rek_more": "Wszystkie (%d) w pliku [rekordy.csv](rekordy.csv).",
+        "rek_cmp": "Dla porównania – J.-F. Colonna ([strona](https://www.lactamme.polytechnique.fr/descripteurs/GilbreathConjecture.01.Ang.html)), "
+                   "G(π(x)): %s. Odlyzko (1993): 635 do 10¹³.",
+        "rek_at": "%d przy %s",
         "pkt": "Głębokość G(π(10ᵏ)) – ciąg OEIS [A393110](https://oeis.org/A393110)",
         "pkt_i": "G(π(x)) to największa głębokość potrzebna dla wszystkich liczb pierwszych do x. Program zapisuje ją "
                  "dokładnie w chwili przejścia przez każdą potęgę 10.",
@@ -273,6 +318,15 @@ TXT = {
         "next": "Next milestones (at the current speed)",
         "next_h": "| milestone | in | around |",
         "reached": "Milestones reached",
+        "rek": "Record depths",
+        "rek_i": "Every new largest depth K (number of triangle rows with a value greater than 2 at that prime). "
+                 "For records before version 1.6.1 only the bounds between which they occurred are known.",
+        "rek_h": "| K | p | n | date |",
+        "rek_between": "between %s and %s",
+        "rek_more": "All (%d) in [rekordy.csv](rekordy.csv).",
+        "rek_cmp": "For comparison – J.-F. Colonna ([page](https://www.lactamme.polytechnique.fr/descripteurs/GilbreathConjecture.01.Ang.html)), "
+                   "G(π(x)): %s. Odlyzko (1993): 635 up to 10¹³.",
+        "rek_at": "%d at %s",
         "pkt": "Depth G(π(10ᵏ)) – OEIS sequence [A393110](https://oeis.org/A393110)",
         "pkt_i": "G(π(x)) is the largest depth needed for all primes up to x. The program records it exactly "
                  "when it passes each power of 10.",
@@ -296,6 +350,24 @@ TXT = {
                 "are only 0s and 2s, so those rows start with 1.",
     },
 }
+
+
+def rek_table(lang, rek):
+    T = TXT[lang]
+    if not rek:
+        return []
+    L = ["#### " + T["rek"], "", T["rek_i"], "", T["rek_h"], "|---|---|---|---|"]
+    ks = sorted(rek, reverse=True)
+    for k in ks[:20]:
+        r = rek[k]
+        p = grp(int(r["p"]), lang) if r.get("p") else (T["rek_between"] % (sci(int(r["od"]), 4, lang), sci(int(r["do"]), 4, lang)) if r.get("od") else "")
+        n = grp(int(r["n"]), lang) if r.get("n") else ""
+        L.append("| **%d** | %s | %s | %s |" % (k, p, n, r.get("data", "")))
+    L += [""]
+    if len(ks) > 20:
+        L += [T["rek_more"] % len(ks), ""]
+    L += [T["rek_cmp"] % ", ".join(T["rek_at"] % (k, x) for k, x in COLONNA), ""]
+    return L
 
 
 def pkt_table(lang, pkt, v, nps, now):
@@ -326,7 +398,7 @@ def pkt_table(lang, pkt, v, nps, now):
     return L
 
 
-def build_section(lang, ck, rows, pts, ver, now, nps, pkt):
+def build_section(lang, ck, rows, pts, ver, now, nps, pkt, rek):
     T = TXT[lang]
     v = int(ck["verified_to"]); n = int(ck["prime_count"])
     mk = int(ck["max_k"]); mkp = int(ck["max_k_p"])
@@ -368,6 +440,7 @@ def build_section(lang, ck, rows, pts, ver, now, nps, pkt):
     if done:
         L += ["#### " + T["reached"], "",
               ", ".join("%s%s" % (sci(m, 0, lang), (" (" + first_dates[m] + ")") if m in first_dates else "") for m in done), ""]
+    L += rek_table(lang, rek)
     L += pkt_table(lang, pkt, v, nps, now)
     if rows:
         L += ["#### " + T["hist"], "", T["hist_h"], "|---|---|---|---|---|"]
@@ -385,13 +458,13 @@ def build_section(lang, ck, rows, pts, ver, now, nps, pkt):
     return L
 
 
-def build_readme(ck, rows, pts, ver, now, pkt):
+def build_readme(ck, rows, pts, ver, now, pkt, rek):
     nps = rate_numbers_per_s(pts, now)
     L = ["# Weryfikacja hipotezy Gilbreatha na Raspberry Pi 5 / Verifying Gilbreath's conjecture on a Raspberry Pi 5",
          "", "**[Polski](#polski) · [English](#english)**", ""]
-    L += build_section("pl", ck, rows, pts, ver, now, nps, pkt)
+    L += build_section("pl", ck, rows, pts, ver, now, nps, pkt, rek)
     L += ["---", ""]
-    L += build_section("en", ck, rows, pts, ver, now, nps, pkt)
+    L += build_section("en", ck, rows, pts, ver, now, nps, pkt, rek)
     L += ["---", "",
           "_Raport generowany automatycznie raz na dobę przez `raport.py` na Raspberry Pi. "
           "Report generated automatically once a day by `raport.py` on a Raspberry Pi._", ""]
@@ -415,7 +488,7 @@ def main():
 
     now = dt.datetime.now().replace(microsecond=0)
     ck = read_checkpoint(a.ckpt)
-    pts, ver, pkt_log = read_log(a.log)
+    pts, ver, pkt_log, rek_log = read_log(a.log)
     if not a.no_push:
         git(a.repo, "pull", "--rebase", "--autostash", "-q", check=False)
     hist_path = os.path.join(a.repo, "historia.csv")
@@ -435,14 +508,33 @@ def main():
             pkt[k] = r
     if pkt:
         save_pkt(pkt_path, pkt)
+    rek_path = os.path.join(a.repo, "rekordy.csv")
+    rek = load_rek(rek_path)
+    for k, r in rek_log.items():
+        if k not in rek or (r.get("p") and not rek[k].get("p")):   # dokladny zastepuje przyblizony
+            rek[k] = r
+    for hr in rows:                       # maksima z historii dziennych raportow (dokladne p, bez n)
+        try:
+            hk = int(hr["maks_glebokosc"])
+        except (KeyError, ValueError):
+            continue
+        if hr.get("maks_glebokosc_p") and (hk not in rek or not rek[hk].get("p")):
+            rek[hk] = {"K": str(hk), "p": hr["maks_glebokosc_p"], "n": "", "data": rek.get(hk, {}).get("data", hr["data"]), "od": "", "do": ""}
+    mk = int(ck["max_k"])                 # obecne maksimum z punktu kontrolnego (zawsze dokladne p)
+    if mk not in rek or not rek[mk].get("p"):
+        old = rek.get(mk, {})
+        rek[mk] = {"K": str(mk), "p": ck["max_k_p"], "n": ck.get("max_k_n", ""), "data": old.get("data", now.strftime("%Y-%m-%d")),
+                   "od": "", "do": ""}
+    save_rek(rek_path, rek)
     with open(os.path.join(a.repo, "README.md"), "w", encoding="utf-8") as f:
-        f.write(build_readme(ck, rows, pts, ver, now, pkt))
+        f.write(build_readme(ck, rows, pts, ver, now, pkt, rek))
     print("[%s] raport: do %s, n=%s, maks. glebokosc %s" % (now, ck["verified_to"], ck["prime_count"], ck["max_k"]))
     if a.no_push:
         return 0
     git(a.repo, "add", "README.md", "historia.csv")
     if pkt:
         git(a.repo, "add", "punkty.csv")
+    git(a.repo, "add", "rekordy.csv")
     if git(a.repo, "diff", "--cached", "--quiet", check=False).returncode == 0:
         print("brak zmian do wyslania")
         return 0
