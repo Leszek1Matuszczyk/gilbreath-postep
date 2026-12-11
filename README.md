@@ -32,6 +32,29 @@ Hipoteza Gilbreatha (Proth 1878, Gilbreath 1958): jeśli zapisać kolejne liczby
 
 2·10¹³, 5·10¹³, 1·10¹⁴, 2·10¹⁴, 5·10¹⁴, 1·10¹⁵ (2026-12-11)
 
+#### Głębokość G(π(10ᵏ)) – ciąg OEIS [A393110](https://oeis.org/A393110)
+
+G(π(x)) to największa głębokość potrzebna dla wszystkich liczb pierwszych do x. Program zapisuje ją dokładnie w chwili przejścia przez każdą potęgę 10.
+
+| x | G(π(x)) | π(x) | źródło |
+|---|---|---|---|
+| 10² | 5 | 25 | OEIS (wcześniejsze obliczenia) |
+| 10³ | 15 | 168 | OEIS (wcześniejsze obliczenia) |
+| 10⁴ | 35 | 1 229 | OEIS (wcześniejsze obliczenia) |
+| 10⁵ | 65 | 9 592 | OEIS (wcześniejsze obliczenia) |
+| 10⁶ | 95 | 78 498 | OEIS (wcześniejsze obliczenia) |
+| 10⁷ | 135 | 664 579 | OEIS (wcześniejsze obliczenia) |
+| 10⁸ | 175 | 5 761 455 | OEIS (wcześniejsze obliczenia) |
+| 10⁹ | 248 | 50 847 534 | OEIS (wcześniejsze obliczenia) |
+| 10¹⁰ | 329 | 455 052 511 | OEIS (wcześniejsze obliczenia) |
+| 10¹¹ | 417 | 4 118 054 813 | OEIS (wcześniejsze obliczenia) |
+| 10¹² | 481 | 37 607 912 018 | OEIS (wcześniejsze obliczenia) |
+| 10¹³ | 635 | 346 065 536 839 | OEIS (wcześniejsze obliczenia) |
+| 10¹⁴ | 693 | 3 204 941 750 802 | OEIS (wcześniejsze obliczenia) |
+| 10¹⁵ | **800** | 29 844 570 422 669 | ten projekt, 2026-12-11 – zgodne z OEIS |
+
+następny: 10¹⁶ – ok. 39 dni (2027-01-19)
+
 #### Historia (ostatnie 14 raportów)
 
 | data | sprawdzone do | n | maks. głębokość | mln l.p./s |
@@ -79,6 +102,29 @@ Gilbreath's conjecture (Proth 1878, Gilbreath 1958): write down the primes, then
 #### Milestones reached
 
 2·10¹³, 5·10¹³, 1·10¹⁴, 2·10¹⁴, 5·10¹⁴, 1·10¹⁵ (2026-12-11)
+
+#### Depth G(π(10ᵏ)) – OEIS sequence [A393110](https://oeis.org/A393110)
+
+G(π(x)) is the largest depth needed for all primes up to x. The program records it exactly when it passes each power of 10.
+
+| x | G(π(x)) | π(x) | source |
+|---|---|---|---|
+| 10² | 5 | 25 | OEIS (earlier computations) |
+| 10³ | 15 | 168 | OEIS (earlier computations) |
+| 10⁴ | 35 | 1,229 | OEIS (earlier computations) |
+| 10⁵ | 65 | 9,592 | OEIS (earlier computations) |
+| 10⁶ | 95 | 78,498 | OEIS (earlier computations) |
+| 10⁷ | 135 | 664,579 | OEIS (earlier computations) |
+| 10⁸ | 175 | 5,761,455 | OEIS (earlier computations) |
+| 10⁹ | 248 | 50,847,534 | OEIS (earlier computations) |
+| 10¹⁰ | 329 | 455,052,511 | OEIS (earlier computations) |
+| 10¹¹ | 417 | 4,118,054,813 | OEIS (earlier computations) |
+| 10¹² | 481 | 37,607,912,018 | OEIS (earlier computations) |
+| 10¹³ | 635 | 346,065,536,839 | OEIS (earlier computations) |
+| 10¹⁴ | 693 | 3,204,941,750,802 | OEIS (earlier computations) |
+| 10¹⁵ | **800** | 29,844,570,422,669 | this project, 2026-12-11 – agrees with OEIS |
+
+next: 10¹⁶ – about 39 days (2027-01-19)
 
 #### History (last 14 reports)
 
