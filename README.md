@@ -8,17 +8,17 @@
 
 Hipoteza Gilbreatha (Proth 1878, Gilbreath 1958): jeśli zapisać kolejne liczby pierwsze, a pod nimi wielokrotnie wartości bezwzględne różnic sąsiednich wyrazów, to każdy wiersz (poza pierwszym) zaczyna się od 1. Nie ma dowodu; sprawdza się ją komputerowo coraz dalej.
 
-### Stan na 2026-12-11 16:59
+### Stan na 2026-12-11 17:06
 
 | | |
 |---|---|
-| **Sprawdzone wszystkie liczby pierwsze do** | **1,11·10¹⁵** (1 112 900 644 841 653) |
-| **Liczba sprawdzonych liczb pierwszych n** | **33,1 biliona** (33 108 237 678 525) |
+| **Sprawdzone wszystkie liczby pierwsze do** | **1,11·10¹⁵** (1 114 124 530 569 381) |
+| **Liczba sprawdzonych liczb pierwszych n** | **33,1 biliona** (33 143 562 717 547) |
 | **Kontrprzykład** | **brak** – hipoteza zachodzi dla pierwszych n liczb pierwszych |
 | Największa potrzebna głębokość | 806 (przy p = 1 002 155 489 836 703) |
 | Tempo | 84,0 mln liczb pierwszych/s |
 | Przyrost | ok. 2,27·10¹⁴ kolejnych liczb na dobę |
-| Względem Odlyzki (1993, do 10¹³) | 111,3× dalej (n: 95,7× więcej) |
+| Względem Odlyzki (1993, do 10¹³) | 111,4× dalej (n: 95,8× więcej) |
 
 #### Następne progi (przy obecnym tempie)
 
@@ -31,6 +31,23 @@ Hipoteza Gilbreatha (Proth 1878, Gilbreath 1958): jeśli zapisać kolejne liczby
 #### Osiągnięte progi
 
 2·10¹³, 5·10¹³, 1·10¹⁴, 2·10¹⁴, 5·10¹⁴, 1·10¹⁵ (2026-12-11)
+
+#### Rekordowe głębokości
+
+Każda nowa największa głębokość K (liczba wierszy trójkąta, w których przy tej liczbie pierwszej stoi coś większego niż 2). Przy rekordach sprzed wersji 1.6.1 wiadomo tylko, między którymi granicami padły.
+
+| K | p | n | data |
+|---|---|---|---|
+| **806** | 1 002 155 489 836 703 |  | 2026-12-11 |
+| **800** | 613 247 327 907 691 |  | 2026-12-09 |
+| **788** | między 2,7627·10¹⁴ a 2,7817·10¹⁴ |  | 2026-12-08 |
+| **773** | między 2,1609·10¹⁴ a 2,1821·10¹⁴ |  | 2026-12-08 |
+| **744** | między 1,4416·10¹⁴ a 1,4632·10¹⁴ |  | 2026-12-07 |
+| **701** | między 1,0723·10¹⁴ a 1,0908·10¹⁴ |  | 2026-12-07 |
+| **693** | między 1,8094·10¹³ a 2,0067·10¹³ |  | 2026-12-06 |
+| **609** | między 1,4007·10¹³ a 1,4549·10¹³ |  | 2026-12-06 |
+
+Dla porównania – J.-F. Colonna ([strona](https://www.lactamme.polytechnique.fr/descripteurs/GilbreathConjecture.01.Ang.html)), G(π(x)): 788 przy 2,8·10¹⁴, 800 przy 6,15·10¹⁴, 806 przy 1,0025·10¹⁵, 809 przy 1,2075·10¹⁵, 811 przy 1,2125·10¹⁵. Odlyzko (1993): 635 do 10¹³.
 
 #### Głębokość G(π(10ᵏ)) – ciąg OEIS [A393110](https://oeis.org/A393110)
 
@@ -79,17 +96,17 @@ Pełna historia: [historia.csv](historia.csv).
 
 Gilbreath's conjecture (Proth 1878, Gilbreath 1958): write down the primes, then repeatedly the absolute differences of neighbouring terms; every row after the first starts with 1. There is no proof; it is checked by computer ever further.
 
-### Status as of 2026-12-11 16:59
+### Status as of 2026-12-11 17:06
 
 | | |
 |---|---|
-| **All primes verified up to** | **1.11·10¹⁵** (1,112,900,644,841,653) |
-| **Number of primes verified, n** | **33.1 trillion** (33,108,237,678,525) |
+| **All primes verified up to** | **1.11·10¹⁵** (1,114,124,530,569,381) |
+| **Number of primes verified, n** | **33.1 trillion** (33,143,562,717,547) |
 | **Counterexample** | **none** – the conjecture holds for the first n primes |
 | Largest depth needed | 806 (at p = 1,002,155,489,836,703) |
 | Speed | 84.0 million primes/s |
 | Progress | about 2.27·10¹⁴ more integers per day |
-| Compared with Odlyzko (1993, up to 10¹³) | 111.3× further (n: 95.7× more) |
+| Compared with Odlyzko (1993, up to 10¹³) | 111.4× further (n: 95.8× more) |
 
 #### Next milestones (at the current speed)
 
@@ -102,6 +119,23 @@ Gilbreath's conjecture (Proth 1878, Gilbreath 1958): write down the primes, then
 #### Milestones reached
 
 2·10¹³, 5·10¹³, 1·10¹⁴, 2·10¹⁴, 5·10¹⁴, 1·10¹⁵ (2026-12-11)
+
+#### Record depths
+
+Every new largest depth K (number of triangle rows with a value greater than 2 at that prime). For records before version 1.6.1 only the bounds between which they occurred are known.
+
+| K | p | n | date |
+|---|---|---|---|
+| **806** | 1,002,155,489,836,703 |  | 2026-12-11 |
+| **800** | 613,247,327,907,691 |  | 2026-12-09 |
+| **788** | between 2.7627·10¹⁴ and 2.7817·10¹⁴ |  | 2026-12-08 |
+| **773** | between 2.1609·10¹⁴ and 2.1821·10¹⁴ |  | 2026-12-08 |
+| **744** | between 1.4416·10¹⁴ and 1.4632·10¹⁴ |  | 2026-12-07 |
+| **701** | between 1.0723·10¹⁴ and 1.0908·10¹⁴ |  | 2026-12-07 |
+| **693** | between 1.8094·10¹³ and 2.0067·10¹³ |  | 2026-12-06 |
+| **609** | between 1.4007·10¹³ and 1.4549·10¹³ |  | 2026-12-06 |
+
+For comparison – J.-F. Colonna ([page](https://www.lactamme.polytechnique.fr/descripteurs/GilbreathConjecture.01.Ang.html)), G(π(x)): 788 at 2,8·10¹⁴, 800 at 6,15·10¹⁴, 806 at 1,0025·10¹⁵, 809 at 1,2075·10¹⁵, 811 at 1,2125·10¹⁵. Odlyzko (1993): 635 up to 10¹³.
 
 #### Depth G(π(10ᵏ)) – OEIS sequence [A393110](https://oeis.org/A393110)
 
