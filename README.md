@@ -8,25 +8,25 @@
 
 Hipoteza Gilbreatha (Proth 1878, Gilbreath 1958): jeśli zapisać kolejne liczby pierwsze, a pod nimi wielokrotnie wartości bezwzględne różnic sąsiednich wyrazów, to każdy wiersz (poza pierwszym) zaczyna się od 1. Nie ma dowodu; sprawdza się ją komputerowo coraz dalej.
 
-### Stan na 2026-12-11 20:00
+### Stan na 2026-12-12 20:00
 
 | | |
 |---|---|
-| **Sprawdzone wszystkie liczby pierwsze do** | **1,14·10¹⁵** (1 144 547 748 381 123) |
-| **Liczba sprawdzonych liczb pierwszych n** | **34,0 biliona** (34 021 314 969 440) |
+| **Sprawdzone wszystkie liczby pierwsze do** | **1,40·10¹⁵** (1 396 471 612 709 257) |
+| **Liczba sprawdzonych liczb pierwszych n** | **41,3 biliona** (41 265 406 982 233) |
 | **Kontrprzykład** | **brak** – hipoteza zachodzi dla pierwszych n liczb pierwszych |
-| Największa potrzebna głębokość | 806 (przy p = 1 002 155 489 836 703) |
-| Tempo | 84,1 mln liczb pierwszych/s |
-| Przyrost | ok. 2,41·10¹⁴ kolejnych liczb na dobę |
-| Względem Odlyzki (1993, do 10¹³) | 114,5× dalej (n: 98,3× więcej) |
+| Największa potrzebna głębokość | 811 (przy p = 1 212 880 743 846 461) |
+| Tempo | 83,3 mln liczb pierwszych/s |
+| Przyrost | ok. 2,52·10¹⁴ kolejnych liczb na dobę |
+| Względem Odlyzki (1993, do 10¹³) | 139,6× dalej (n: 119,2× więcej) |
 
 #### Następne progi (przy obecnym tempie)
 
 | próg | za | około |
 |---|---|---|
-| 2·10¹⁵ | ok. 4 dni | 2026-12-15 |
-| 5·10¹⁵ | ok. 16 dni | 2026-12-27 |
-| 1·10¹⁶ | ok. 37 dni | 2027-01-17 |
+| 2·10¹⁵ | ok. 2 dni | 2026-12-15 |
+| 5·10¹⁵ | ok. 14 dni | 2026-12-27 |
+| 1·10¹⁶ | ok. 34 dni | 2027-01-15 |
 
 #### Osiągnięte progi
 
@@ -38,6 +38,8 @@ Każda nowa największa głębokość K (liczba wierszy trójkąta, w których p
 
 | K | p | n | data |
 |---|---|---|---|
+| **811** | 1 212 880 743 846 461 |  | 2026-12-12 |
+| **809** | między 1,2053·10¹⁵ a 1,2070·10¹⁵ |  | 2026-12-12 |
 | **806** | 1 002 155 489 836 703 |  | 2026-12-11 |
 | **800** | 613 247 327 907 691 |  | 2026-12-09 |
 | **788** | między 2,7627·10¹⁴ a 2,7817·10¹⁴ |  | 2026-12-08 |
@@ -70,12 +72,13 @@ G(π(x)) to największa głębokość potrzebna dla wszystkich liczb pierwszych 
 | 10¹⁴ | 693 | 3 204 941 750 802 | OEIS (wcześniejsze obliczenia) |
 | 10¹⁵ | **800** | 29 844 570 422 669 | ten projekt, 2026-12-11 – zgodne z OEIS |
 
-następny: 10¹⁶ – ok. 37 dni (2027-01-17)
+następny: 10¹⁶ – ok. 34 dni (2027-01-15)
 
 #### Historia (ostatnie 14 raportów)
 
 | data | sprawdzone do | n | maks. głębokość | mln l.p./s |
 |---|---|---|---|---|
+| 2026-12-12 | 1,40·10¹⁵ | 41,3 biliona | 811 | 83,34 |
 | 2026-12-11 | 1,14·10¹⁵ | 34,0 biliona | 806 | 84,06 |
 | 2026-12-09 | 6,57·10¹⁴ | 19,9 biliona | 800 | 88,23 |
 
@@ -96,25 +99,25 @@ Pełna historia: [historia.csv](historia.csv).
 
 Gilbreath's conjecture (Proth 1878, Gilbreath 1958): write down the primes, then repeatedly the absolute differences of neighbouring terms; every row after the first starts with 1. There is no proof; it is checked by computer ever further.
 
-### Status as of 2026-12-11 20:00
+### Status as of 2026-12-12 20:00
 
 | | |
 |---|---|
-| **All primes verified up to** | **1.14·10¹⁵** (1,144,547,748,381,123) |
-| **Number of primes verified, n** | **34.0 trillion** (34,021,314,969,440) |
+| **All primes verified up to** | **1.40·10¹⁵** (1,396,471,612,709,257) |
+| **Number of primes verified, n** | **41.3 trillion** (41,265,406,982,233) |
 | **Counterexample** | **none** – the conjecture holds for the first n primes |
-| Largest depth needed | 806 (at p = 1,002,155,489,836,703) |
-| Speed | 84.1 million primes/s |
-| Progress | about 2.41·10¹⁴ more integers per day |
-| Compared with Odlyzko (1993, up to 10¹³) | 114.5× further (n: 98.3× more) |
+| Largest depth needed | 811 (at p = 1,212,880,743,846,461) |
+| Speed | 83.3 million primes/s |
+| Progress | about 2.52·10¹⁴ more integers per day |
+| Compared with Odlyzko (1993, up to 10¹³) | 139.6× further (n: 119.2× more) |
 
 #### Next milestones (at the current speed)
 
 | milestone | in | around |
 |---|---|---|
-| 2·10¹⁵ | about 4 days | 2026-12-15 |
-| 5·10¹⁵ | about 16 days | 2026-12-27 |
-| 1·10¹⁶ | about 37 days | 2027-01-17 |
+| 2·10¹⁵ | about 2 days | 2026-12-15 |
+| 5·10¹⁵ | about 14 days | 2026-12-27 |
+| 1·10¹⁶ | about 34 days | 2027-01-15 |
 
 #### Milestones reached
 
@@ -126,6 +129,8 @@ Every new largest depth K (number of triangle rows with a value greater than 2 a
 
 | K | p | n | date |
 |---|---|---|---|
+| **811** | 1,212,880,743,846,461 |  | 2026-12-12 |
+| **809** | between 1.2053·10¹⁵ and 1.2070·10¹⁵ |  | 2026-12-12 |
 | **806** | 1,002,155,489,836,703 |  | 2026-12-11 |
 | **800** | 613,247,327,907,691 |  | 2026-12-09 |
 | **788** | between 2.7627·10¹⁴ and 2.7817·10¹⁴ |  | 2026-12-08 |
@@ -158,12 +163,13 @@ G(π(x)) is the largest depth needed for all primes up to x. The program records
 | 10¹⁴ | 693 | 3,204,941,750,802 | OEIS (earlier computations) |
 | 10¹⁵ | **800** | 29,844,570,422,669 | this project, 2026-12-11 – agrees with OEIS |
 
-next: 10¹⁶ – about 37 days (2027-01-17)
+next: 10¹⁶ – about 34 days (2027-01-15)
 
 #### History (last 14 reports)
 
 | date | verified up to | n | max. depth | M primes/s |
 |---|---|---|---|---|
+| 2026-12-12 | 1.40·10¹⁵ | 41.3 trillion | 811 | 83.34 |
 | 2026-12-11 | 1.14·10¹⁵ | 34.0 trillion | 806 | 84.06 |
 | 2026-12-09 | 6.57·10¹⁴ | 19.9 trillion | 800 | 88.23 |
 
